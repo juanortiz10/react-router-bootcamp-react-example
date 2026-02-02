@@ -92,7 +92,9 @@ export default function Header() {
             </nav>
 
             <div className="flex items-center gap-4">
-              {user ? (
+              {isLoading ? (
+                <div className="h-10 w-24 animate-pulse rounded-md bg-gray-200 dark:bg-gray-800" />
+              ) : user ? (
                 <div className="sm:flex sm:items-center sm:gap-3">
                   <span className="hidden sm:inline text-sm text-gray-600 dark:text-gray-300">
                     {user.email}
