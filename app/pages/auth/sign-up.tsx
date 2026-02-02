@@ -3,6 +3,8 @@ import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { supabase } from "~/utils/supabase";
+import { useAuthStore } from "~/store/auth";
+import { useEffect } from "react";
 
 const signUpSchema = z.object({
   name: z.string().min(3, "Agrega un nombre valido"),
@@ -17,6 +19,7 @@ type SignUpFormValues = z.infer<typeof signUpSchema>;
 
 const SignUp = () => {
   const navigate = useNavigate();
+  const { signUp, clearError } = useAuthStore();
   const {
     register,
     handleSubmit,
@@ -25,22 +28,25 @@ const SignUp = () => {
     resolver: zodResolver(signUpSchema),
   });
 
+  useEffect(() => {
+    clearError();
+  }, []);
+
   const onSubmit = async (formValues: SignUpFormValues) => {
     try {
-      const { data, error } = await supabase.auth.signUp({
+      const { error } = await signUp({
         email: formValues.email,
         password: formValues.password,
-        options: {
-          data: {
-            full_name: formValues.name,
-          },
-        },
+        fullName: formValues.name,
       });
 
-      if (!error && !!data) {
-        navigate("/");
+      if (!error) {
+        alert("Registro exitoso, por favor inicia sesion");
+        navigate("/login");
       }
-    } catch (error) {}
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   return (

@@ -3,6 +3,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { supabase } from "~/utils/supabase";
 import * as z from "zod";
+import { useAuthStore } from "~/store/auth";
+import { useEffect } from "react";
 
 const loginSchema = z.object({
   email: z.email("Por favor ingresa un correo electronico valido"),
@@ -13,7 +15,7 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 
 const Login = () => {
   const navigate = useNavigate();
-
+  const { signIn, clearError } = useAuthStore();
   const {
     register,
     handleSubmit,
@@ -23,17 +25,28 @@ const Login = () => {
     resolver: zodResolver(loginSchema),
   });
 
+  useEffect(() => {
+    clearError();
+  }, []);
+
   const onSubmit = async (formData: LoginFormValues) => {
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
+      const { error } = await signIn({
         email: formData.email,
         password: formData.password,
       });
 
-      if (!error && data.user.id) {
-        navigate("/");
+      if (error) {
+        setError("password", {
+          type: "manual",
+          message: error.message,
+        });
       }
-    } catch (error) {}
+
+      navigate("/");
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   return (
