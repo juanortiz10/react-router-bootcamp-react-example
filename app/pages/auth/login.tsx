@@ -1,8 +1,8 @@
 import { Link, useNavigate } from "react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { supabase } from "~/utils/supabase";
 import * as z from "zod";
+import { useAuthStore } from "~/store/auth";
 
 const loginSchema = z.object({
   email: z.email("Por favor ingresa un correo electronico valido"),
@@ -13,6 +13,7 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 
 const Login = () => {
   const navigate = useNavigate();
+  const { isLoading, error, signIn } = useAuthStore(); // TODO las banderas de isLoading y error, colocalas para mejorar el UX
 
   const {
     register,
@@ -25,12 +26,12 @@ const Login = () => {
 
   const onSubmit = async (formData: LoginFormValues) => {
     try {
-      const { data, error } = await supabase.auth.signInWithPassword({
+      const { error } = await signIn({
         email: formData.email,
         password: formData.password,
       });
 
-      if (!error && data.user.id) {
+      if (!error) {
         navigate("/");
       }
     } catch (error) {}
