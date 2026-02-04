@@ -2,7 +2,7 @@ import { Link, useNavigate } from "react-router";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { supabase } from "~/utils/supabase";
+import { useAuthStore } from "~/store/auth";
 
 const signUpSchema = z.object({
   name: z.string().min(3, "Agrega un nombre valido"),
@@ -16,6 +16,7 @@ const signUpSchema = z.object({
 type SignUpFormValues = z.infer<typeof signUpSchema>;
 
 const SignUp = () => {
+  const { signUp, isLoading, error } = useAuthStore(); // TODO agregar estas banderas al UX
   const navigate = useNavigate();
   const {
     register,
@@ -27,20 +28,20 @@ const SignUp = () => {
 
   const onSubmit = async (formValues: SignUpFormValues) => {
     try {
-      const { data, error } = await supabase.auth.signUp({
+      const { error } = await signUp({
         email: formValues.email,
         password: formValues.password,
-        options: {
-          data: {
-            full_name: formValues.name,
-          },
-        },
+        fullName: formValues.name,
       });
 
-      if (!error && !!data) {
+      if (!error) {
         navigate("/");
+      } else {
+        alert(error);
       }
-    } catch (error) {}
+    } catch (error) {
+      alert(error);
+    }
   };
 
   return (
