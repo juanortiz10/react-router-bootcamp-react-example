@@ -1,65 +1,29 @@
-"use client";
-import { useEffect, useState } from "react";
-
-import useFetch from "~/hooks/useFetch";
 import Error from "./error";
-import Loading from "./loading";
 import Pokemon from "./pokemon";
-import type {
-  PokemonListResponse,
-  Pokemon as PokemonType,
-} from "~/types/pokemon";
+import type { PokemonListResponse } from "~/types/pokemon";
 
-const Pokedex = () => {
-  const [pokemonsDetails, setPokemonsDetails] = useState<PokemonType[]>([]);
-
-  // Agregar la bandera de error y cargando para el detalle de la lista completa de pokemons TODO: Tarea
-  // TODO: Agregar paginacion
-
-  const {
-    data: pokemonList,
-    error,
-    loading: isLoadingPokemonList,
-  } = useFetch<PokemonListResponse>(
+const Pokedex = async () => {
+  const response = await fetch(
     "https://pokeapi.co/api/v2/pokemon?limit=50&offset=0",
   );
+  const pokemonListJson = (await response.json()) as PokemonListResponse;
 
-  useEffect(() => {
-    if (!pokemonList?.results) {
-      return;
-    }
-
-    const fetchPokemonDetails = async () => {
-      try {
-        const pokemonDetailsResponse = await Promise.all(
-          pokemonList?.results.map(async (pokemon) => {
-            const res = await fetch(pokemon.url);
-            return res.json();
-          }),
-        );
-
-        setPokemonsDetails(pokemonDetailsResponse);
-      } catch (error) {
-        console.error(error);
-      }
-    };
-
-    fetchPokemonDetails();
-  }, [pokemonList?.results]);
-
-  if (error?.length) {
-    return <Error msg={error} />;
+  if (!pokemonListJson?.results) {
+    return <Error msg="Error al obtener la lista de pokemons" />;
   }
 
-  if (isLoadingPokemonList) {
-    return <Loading />;
-  }
+  const pokemonDetails = await Promise.all(
+    pokemonListJson.results.map(async (pokemon) => {
+      const res = await fetch(pokemon.url);
+      return res.json();
+    }),
+  );
 
   return (
     <div className="min-h-screen p-4">
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-wrap gap-4">
-          {pokemonsDetails.map((pokemon, index) => (
+          {pokemonDetails.map((pokemon, index) => (
             <Pokemon key={`pokemon-${pokemon.name}-${index}`} {...pokemon} />
           ))}
         </div>

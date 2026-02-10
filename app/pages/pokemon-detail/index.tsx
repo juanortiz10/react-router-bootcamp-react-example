@@ -1,3 +1,5 @@
+"use client";
+
 import { useNavigate } from "react-router";
 import useFetch from "~/hooks/useFetch";
 import type { Pokemon } from "~/types/pokemon";

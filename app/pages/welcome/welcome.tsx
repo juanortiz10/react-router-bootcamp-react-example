@@ -1,5 +1,10 @@
+import { Suspense } from "react";
 import Pokedex from "./pokedex";
 
-export function Welcome() {
-  return <Pokedex />;
+export async function Welcome() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <Pokedex />
+    </Suspense>
+  );
 }
